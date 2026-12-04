@@ -1,8 +1,7 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:native_face_detector/native_face_detector.dart';
 
 void main() {
@@ -17,27 +16,29 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  int _faceCount = 0;
+  final ImagePicker _picker = ImagePicker();
+  String? _imagePath;
+  int? _faceCount;
+  bool _isCounting = false;
 
-  @override
-  void initState() {
-    super.initState();
-    initPlatformState();
+  Future<void> _pickImage(ImageSource source) async {
+    final XFile? file = await _picker.pickImage(source: source);
+    if (file == null || !mounted) return;
+    setState(() {
+      _imagePath = file.path;
+      _faceCount = null;
+    });
   }
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    int faceCount;
-    try {
-      faceCount = await NativeFaceDetector.countFaces('');
-    } on PlatformException {
-      faceCount = 0;
-    }
-
+  Future<void> _countFaces() async {
+    final path = _imagePath;
+    if (path == null) return;
+    setState(() => _isCounting = true);
+    final count = await NativeFaceDetector.countFaces(path);
     if (!mounted) return;
-
     setState(() {
-      _faceCount = faceCount;
+      _faceCount = count;
+      _isCounting = false;
     });
   }
 
@@ -46,7 +47,48 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(title: const Text('Native Face Detector Example')),
-        body: Center(child: Text('Detected faces: $_faceCount\n')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => _pickImage(ImageSource.camera),
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text('Camera'),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton.icon(
+                    onPressed: () => _pickImage(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library),
+                    label: const Text('Gallery'),
+                  ),
+                ],
+              ),
+              if (_imagePath != null) ...[
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Image.file(File(_imagePath!), fit: BoxFit.contain),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: _isCounting ? null : _countFaces,
+                  child: Text(_isCounting ? 'Counting...' : 'Count Faces'),
+                ),
+              ],
+              if (_faceCount != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  '$_faceCount faces found in this image',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
