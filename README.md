@@ -1,15 +1,22 @@
 # native_face_detector
 
-A new Flutter plugin project.
+A lightweight Flutter plugin for on-device face detection using built-in native platform APIs—no external ML packages required.
 
-## Getting Started
+## Platform Support
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
+| Platform | Native API |
+| --- | --- |
+| Android | `android.media.FaceDetector` |
+| iOS | `Vision` (`VNDetectFaceRectanglesRequest`) |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Usage
 
+```dart
+import 'package:native_face_detector/native_face_detector.dart';
+
+// Check if at least one face is present in an image file
+final bool hasFace = await NativeFaceDetector.hasFace('/path/to/image.jpg');
+
+// Count the number of faces in an image file
+final int count = await NativeFaceDetector.countFaces('/path/to/image.jpg');
+```
