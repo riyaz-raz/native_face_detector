@@ -17,8 +17,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _platformVersion = 'Unknown';
-  final _nativeFaceDetectorPlugin = NativeFaceDetector();
+  int _faceCount = 0;
 
   @override
   void initState() {
@@ -28,24 +27,17 @@ class _MyAppState extends State<MyApp> {
 
   // Platform messages are asynchronous, so we initialize in an async method.
   Future<void> initPlatformState() async {
-    String platformVersion;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
+    int faceCount;
     try {
-      platformVersion =
-          await _nativeFaceDetectorPlugin.getPlatformVersion() ??
-          'Unknown platform version';
+      faceCount = await NativeFaceDetector.countFaces('');
     } on PlatformException {
-      platformVersion = 'Failed to get platform version.';
+      faceCount = 0;
     }
 
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
     if (!mounted) return;
 
     setState(() {
-      _platformVersion = platformVersion;
+      _faceCount = faceCount;
     });
   }
 
@@ -53,8 +45,8 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Plugin example app')),
-        body: Center(child: Text('Running on: $_platformVersion\n')),
+        appBar: AppBar(title: const Text('Native Face Detector Example')),
+        body: Center(child: Text('Detected faces: $_faceCount\n')),
       ),
     );
   }
