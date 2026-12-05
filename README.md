@@ -2,6 +2,9 @@
 
 A lightweight Flutter plugin for on-device face detection using built-in native platform APIs—no external ML packages required.
 
+- [pub.dev](https://pub.dev/packages/native_face_detector)
+- [GitHub](https://github.com/riyaz-raz/native_face_detector)
+
 ## Platform Support
 
 | Platform | Native API |
